@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lineage details · Lakehouse</title>
+  <link rel="stylesheet" href="/static/app.css?v=9">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Lineage details</p>
+      <h1>Lakehouse</h1>
+    </div>
+    <nav class="nav" aria-label="Pages">
+      <a href="/">SQL</a>
+      <a href="/notebooks">Notebooks</a>
+    </nav>
+    <p class="hint">Snapshots that added, updated, or deleted rows matching a WHERE clause.</p>
+  </header>
+
+  <main class="lineage-page">
+    <h2 id="table-name">Lineage details</h2>
+    <form id="filter-form" class="where-form">
+      <label class="sql-label" for="where">Rows matching</label>
+      <textarea id="where" name="where" spellcheck="false" rows="3" placeholder="fiscal_year = 2026 AND accounting_period = 6"></textarea>
+      <p class="muted">Leave this empty to include every snapshot that changed any row. A snapshot stays in the list when a matching row was added, updated, or deleted.</p>
+      <div class="actions">
+        <button type="submit" id="apply">Apply</button>
+        <p id="status" class="status"></p>
+      </div>
+    </form>
+
+    <p id="summary" class="muted" aria-live="polite"></p>
+    <div id="message" class="message" hidden></div>
+    <div id="lineage-track" class="lineage-track"></div>
+
+    <section id="changes" class="changes" hidden>
+      <h3 id="changes-title">Changes</h3>
+      <p id="changes-meta" class="muted"></p>
+      <p id="changes-note" class="muted"></p>
+      <div class="table-scroll">
+        <table id="change-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/lineage.js?v=1"></script>
+</body>
+</html>

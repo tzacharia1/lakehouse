@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lakehouse</title>
-  <link rel="stylesheet" href="/static/app.css?v=8">
+  <link rel="stylesheet" href="/static/app.css?v=9">
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +23,7 @@
     <aside class="sidebar">
       <label class="filter-label" for="filter">Tables</label>
       <input id="filter" type="search" placeholder="Filter by name" autocomplete="off">
+      <p class="sidebar-hint">Right-click a table for lineage details.</p>
       <div id="table-list" class="table-list" aria-live="polite">
         <p class="muted">Loading tables…</p>
       </div>
@@ -45,7 +46,10 @@ FROM iceberg.sales.customers</textarea>
 
       <section id="lineage" class="lineage" hidden>
         <div class="lineage-heading">
-          <h2 id="lineage-title">Lineage</h2>
+          <div class="lineage-title-row">
+            <h2 id="lineage-title">Lineage</h2>
+            <a id="lineage-details" class="lineage-details-link" href="/lineage">Details</a>
+          </div>
           <p id="lineage-note" class="muted"></p>
         </div>
         <div id="lineage-track" class="lineage-track"></div>
@@ -63,6 +67,9 @@ FROM iceberg.sales.customers</textarea>
     </main>
   </div>
 
-  <script src="/static/app.js?v=7"></script>
+  <div id="table-menu" class="table-menu" role="menu" hidden>
+    <a id="table-menu-lineage" class="table-menu-item" role="menuitem" href="/lineage">Lineage details</a>
+  </div>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>

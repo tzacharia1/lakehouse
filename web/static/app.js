@@ -13,9 +13,13 @@ const lineageSection = document.querySelector("#lineage");
 const lineageTitle = document.querySelector("#lineage-title");
 const lineageNote = document.querySelector("#lineage-note");
 const lineageTrack = document.querySelector("#lineage-track");
+const lineageDetails = document.querySelector("#lineage-details");
+const tableMenu = document.querySelector("#table-menu");
+const tableMenuLink = document.querySelector("#table-menu-lineage");
 
 let tables = [];
 let activeSql = "";
+let menuButton = null;
 
 function quoteIdent(name) {
   return `"${String(name).replaceAll('"', '""')}"`;
@@ -27,6 +31,47 @@ function selectSql(table) {
 
 function snapshotSql(table, snapshotId) {
   return `SELECT *\nFROM ${quoteIdent(table.catalog)}.${quoteIdent(table.schema)}.${quoteIdent(table.name)}\nFOR VERSION AS OF ${snapshotId}`;
+}
+
+function lineageDetailsUrl(table) {
+  const params = new URLSearchParams({
+    catalog: table.catalog,
+    schema: table.schema,
+    table: table.name,
+  });
+  return `/lineage?${params}`;
+}
+
+function showDetailsLink(table) {
+  lineageDetails.href = lineageDetailsUrl(table);
+  lineageDetails.setAttribute(
+    "aria-label",
+    `Lineage details for ${table.catalog}.${table.schema}.${table.name}`,
+  );
+}
+
+function closeTableMenu() {
+  tableMenu.hidden = true;
+  menuButton = null;
+}
+
+function openTableMenu(button, x, y) {
+  const table = {
+    catalog: button.dataset.catalog,
+    schema: button.dataset.schema,
+    name: button.dataset.name,
+  };
+  tableMenuLink.href = lineageDetailsUrl(table);
+  tableMenu.hidden = false;
+  tableMenu.style.left = "0px";
+  tableMenu.style.top = "0px";
+  const rect = tableMenu.getBoundingClientRect();
+  const left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8));
+  const top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8));
+  tableMenu.style.left = `${left}px`;
+  tableMenu.style.top = `${top}px`;
+  menuButton = button;
+  tableMenuLink.focus();
 }
 
 function syncLineNumbers() {
@@ -196,6 +241,7 @@ function renderLineage(payload) {
 
 async function loadLineage(table) {
   lineageSection.hidden = false;
+  showDetailsLink(table);
   lineageTitle.textContent = `Lineage · ${table.catalog}.${table.schema}.${table.name}`;
   lineageNote.textContent = "Loading snapshot history…";
   lineageTrack.replaceChildren();
@@ -218,6 +264,7 @@ async function loadLineage(table) {
 }
 
 function renderTables() {
+  closeTableMenu();
   const query = filterInput.value.trim().toLowerCase();
   tableList.replaceChildren();
   const groups = new Map();
@@ -248,7 +295,15 @@ function renderTables() {
       button.className = "table-button";
       button.textContent = table.name;
       button.dataset.sql = selectSql(table);
+      button.dataset.catalog = table.catalog;
+      button.dataset.schema = table.schema;
+      button.dataset.name = table.name;
+      button.title = "Right-click for lineage details";
       if (button.dataset.sql === sqlInput.value) button.setAttribute("aria-current", "true");
+      button.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        openTableMenu(button, event.clientX, event.clientY);
+      });
       button.addEventListener("click", () => {
         sqlInput.value = button.dataset.sql;
         syncLineNumbers();
@@ -316,6 +371,26 @@ downloadButton.addEventListener("click", async () => {
 });
 
 filterInput.addEventListener("input", renderTables);
+
+tableMenu.addEventListener("contextmenu", (event) => event.preventDefault());
+tableMenu.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const button = menuButton;
+  closeTableMenu();
+  button?.focus();
+});
+document.addEventListener("mousedown", (event) => {
+  if (tableMenu.hidden || tableMenu.contains(event.target)) return;
+  closeTableMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || tableMenu.hidden) return;
+  const button = menuButton;
+  closeTableMenu();
+  button?.focus();
+});
+window.addEventListener("resize", closeTableMenu);
+tableList.addEventListener("scroll", closeTableMenu);
 
 async function loadTables() {
   try {
