@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lineage details · Lakehouse</title>
-  <link rel="stylesheet" href="/static/app.css?v=9">
+  <link rel="stylesheet" href="/static/app.css?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -36,7 +36,13 @@
     <div id="lineage-track" class="lineage-track"></div>
 
     <section id="changes" class="changes" hidden>
-      <h3 id="changes-title">Changes</h3>
+      <div class="changes-heading">
+        <h3 id="changes-title">Changes</h3>
+        <div class="view-toggle" role="group" aria-label="Change display">
+          <button type="button" id="view-rows" aria-pressed="true">Rows</button>
+          <button type="button" id="view-grouped" aria-pressed="false">Grouped</button>
+        </div>
+      </div>
       <p id="changes-meta" class="muted"></p>
       <p id="changes-note" class="muted"></p>
       <div class="table-scroll">
@@ -48,6 +54,6 @@
     </section>
   </main>
 
-  <script src="/static/lineage.js?v=1"></script>
+  <script src="/static/lineage.js?v=2"></script>
 </body>
 </html>
